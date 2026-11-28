@@ -1,52 +1,28 @@
-#![allow(unused)]
-
-use std::io;
-use std::path::{Path, PathBuf};
-
 use crate::environment::Environment;
 use educe::Educe;
 use num_traits::{Zero, zero};
 use petgraph::dot::{Config, Dot};
 use petgraph::graphmap::DiGraphMap;
 use petgraph::visit::EdgeRef;
+use std::io;
+use std::path::{Path, PathBuf};
 use thiserror::Error;
-
-#[derive(Error, Debug)]
-pub enum AgendGraphError {
-    #[error("I/O error on `{path}`: {source}")]
-    ReadError {
-        path: PathBuf,
-        #[source]
-        source: io::Error,
-    },
-
-    #[error("unknown node")]
-    UnknownNode,
-
-    #[error("wrong node type")]
-    WrongNodeType,
-
-    #[error(transparent)]
-    Io(#[from] io::Error),
-}
-
-type Result<T> = std::result::Result<T, AgendGraphError>;
 
 #[derive(Educe)]
 #[educe(Debug, Clone, PartialEq, Eq, Copy, Hash, Ord, PartialOrd)]
-enum Node<E: Environment> {
+pub enum Node<E: Environment> {
     Action((E::O, E::A)),
     State(E::O),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Copy, Hash)]
-enum EdgeType<E: Environment> {
+pub enum EdgeType<E: Environment> {
     ToAction { value: E::R },
     ToState { reward: E::R },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Copy, Hash)]
-struct Edge<E: Environment> {
+pub struct Edge<E: Environment> {
     count: usize,
     edge_type: EdgeType<E>,
 }
@@ -62,6 +38,10 @@ impl<E: Environment> AgendGraph<E> {
     pub fn new() -> Self {
         let mut g = EnvGraph::<E>::new();
         Self { g }
+    }
+
+    pub fn graph(&self) -> &EnvGraph<E> {
+        &self.g
     }
 
     pub fn add_step(&mut self, origin: E::O, action: E::A, observation: E::O, reward: E::R) {
@@ -96,37 +76,6 @@ impl<E: Environment> AgendGraph<E> {
             self.g.add_edge(edge.0, edge.1, w);
         }
     }
-
-    fn to_dot(&self) -> String {
-        format!("{:?}", Dot::new(&self.g))
-    }
-
-    pub fn to_svg(&self, file: impl AsRef<Path>) -> Result<()> {
-        let file = file.as_ref();
-
-        let dot = self.to_dot();
-        std::fs::write(file, dot).map_err(|e| AgendGraphError::ReadError {
-            path: file.into(),
-            source: e,
-        });
-
-        let file_name = file.file_name().expect("no filename");
-        let mut file_name = file_name.to_string_lossy().into_owned();
-        file_name.push_str(".svg");
-        let mut svg_file = PathBuf::from(file.parent().expect("no parent ?"));
-        svg_file.push(file_name);
-
-        let out = std::process::Command::new("dot")
-            .args([
-                "-Tpng",
-                &file.to_str().expect("could not convert filename to string"),
-                "-o",
-                &svg_file.to_string_lossy(),
-            ])
-            .status()?;
-
-        Ok(())
-    }
 }
 
 #[cfg(test)]
@@ -134,7 +83,7 @@ mod tests {
     use std::fs;
 
     use super::*;
-    use crate::environment::StepResult;
+    use crate::{agendgraph::svg::to_svg, environment::StepResult};
 
     #[derive(Clone, Debug)]
     struct DemoEnv {
@@ -200,7 +149,7 @@ mod tests {
         g.add_step(origin, action, observation, reward);
 
         println!("{g:#?}");
-        let dot = g.to_svg("my_svg.dot");
+        let dot = to_svg(&g, "my_svg.dot");
         Ok(())
     }
 }

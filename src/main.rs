@@ -1,12 +1,13 @@
 #![feature(gen_blocks)]
 #![allow(unused)]
-mod agengraph;
+mod agendgraph;
 mod agent;
 mod dot;
 mod draw;
 mod environment;
 mod lake;
 mod matrix;
+use crate::agendgraph::svg::to_svg;
 use crate::agent::QIterAgent;
 //use crate::dot::DotRenderer;
 use crate::draw::draw_figure;
@@ -70,7 +71,7 @@ async fn main() -> Result<()> {
     let mut agent = QIterAgent::new(&lake);
     agent.play_random(100);
 
-    let dot = agent.graph().to_svg("random_play.dot");
+    let dot = to_svg(&agent.graph(), "random_play.dot");
 
     /*
     let dr = DotRenderer::new()?;
