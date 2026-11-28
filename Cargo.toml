@@ -5,7 +5,10 @@ edition = "2024"
 
 [dependencies]
 anyhow = "1.0.104"
+educe = "0.8.2"
 macroquad = "0.4.16"
 minijinja = "3.0.3"
 num-traits = "0.2.19"
+petgraph = "0.8.3"
 rand = "0.10.3"
+thiserror = "2.0.21"

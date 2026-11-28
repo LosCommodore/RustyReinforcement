@@ -6,7 +6,7 @@ use anyhow::{Result, bail};
 use core::num;
 use rand::seq::IndexedRandom;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Ord, PartialOrd, Debug, PartialEq, Eq, Hash)]
 pub enum Direction {
     Up,
     Down,
@@ -74,8 +74,16 @@ impl Lake {
     fn walk(&mut self, direction: Direction) {
         let d = self.get_walk_direction(direction);
         let (y, x) = d.vector();
-        let y2 = self.player_pos.0.saturating_add_signed(y).min(self.map.height() - 1);
-        let x2 = self.player_pos.1.saturating_add_signed(x).min(self.map.width() - 1);
+        let y2 = self
+            .player_pos
+            .0
+            .saturating_add_signed(y)
+            .min(self.map.height() - 1);
+        let x2 = self
+            .player_pos
+            .1
+            .saturating_add_signed(x)
+            .min(self.map.width() - 1);
         self.player_pos = (y2, x2);
     }
 

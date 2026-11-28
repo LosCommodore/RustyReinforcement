@@ -1,0 +1,7 @@
+digraph {
+    0 [ label = "State(9)" ]
+    1 [ label = "Action" ]
+    2 [ label = "State(2)" ]
+    0 -> 1 [ label = "Edge { count: 1, edge_type: ToAction { action: 1, value: 0 } }" ]
+    1 -> 2 [ label = "Edge { count: 1, edge_type: ToState { reward: 3 } }" ]
+}

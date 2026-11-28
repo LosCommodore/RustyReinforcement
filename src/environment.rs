@@ -1,5 +1,9 @@
+#![allow(unused)]
 use num_traits::Num;
-use std::hash::Hash;
+use std::{fmt::Debug, fmt::Display, hash::Hash};
+
+pub trait EnvNum: Num + Copy + Hash + Eq + Display + Debug + Ord {}
+impl<T: Num + Copy + Hash + Eq + Display + Debug + Ord> EnvNum for T {}
 
 pub struct StepResult<E: Environment + ?Sized> {
     pub observation: E::O,
@@ -8,10 +12,10 @@ pub struct StepResult<E: Environment + ?Sized> {
     pub truncated: bool,
 }
 
-pub trait Environment: Clone {
-    type A: Copy + Hash + Eq; // Action
-    type O: Num + Copy + Hash + Eq; // Observation
-    type R: Num + Copy + Hash; // Reward
+pub trait Environment: Clone + Debug {
+    type A: Copy + Hash + Eq + Debug + Ord; // Action
+    type O: EnvNum; // Observation
+    type R: EnvNum; // Reward
 
     fn reset(&mut self) -> Self::O;
     fn step(&mut self, action: Self::A) -> StepResult<Self>;

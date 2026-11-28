@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::{collections::HashSet, fmt::Display};
 
 use crate::{agent::QIterAgent, environment::Environment};
 use anyhow::{Context, Result};
@@ -22,13 +22,22 @@ impl DotRenderer {
 
     pub fn render_agent<E: Environment>(&self, agent: QIterAgent<E>) -> String
     where
-        E::O: Into<minijinja::Value>,
-        E::R: Into<minijinja::Value>,
+        E::O: Into<minijinja::Value> + Display,
+        E::R: Into<minijinja::Value> + Display,
     {
         let tr = agent.rewards();
 
         let n: HashSet<_> = tr.keys().into_iter().map(|x| x.source).collect();
+        /*
+                let mut state_nodes = HashSet::new();
+                let mut action_nodes = HashSet::new();
+                for (route, reward) in agent.rewards() {
+                    state_nodes.insert(route.source);
+                    state_nodes.insert(route.dest);
 
+                    //action_nodes.insert(format!("{}{}", route.source, route.action));
+                }
+        */
         /*
         let nodes: Vec<minijinja::Value> = tr
             .into_iter()

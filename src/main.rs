@@ -1,4 +1,5 @@
 #![feature(gen_blocks)]
+mod agengraph;
 mod agent;
 mod dot;
 mod draw;
