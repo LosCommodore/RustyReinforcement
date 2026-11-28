@@ -12,7 +12,7 @@ use petgraph::visit::EdgeRef;
 use thiserror::Error;
 
 #[derive(Error, Debug)]
-enum AgendGraphError {
+pub enum AgendGraphError {
     #[error("I/O error on `{path}`: {source}")]
     ReadError {
         path: PathBuf,
@@ -54,12 +54,12 @@ struct Edge<E: Environment> {
 type EnvGraph<E> = DiGraphMap<Node<E>, Edge<E>>;
 
 #[derive(Debug)]
-struct AgendGraph<E: Environment> {
+pub struct AgendGraph<E: Environment> {
     g: EnvGraph<E>,
 }
 
 impl<E: Environment> AgendGraph<E> {
-    pub fn new(inital_state: E::O) -> Self {
+    pub fn new() -> Self {
         let mut g = EnvGraph::<E>::new();
         Self { g }
     }
@@ -101,7 +101,7 @@ impl<E: Environment> AgendGraph<E> {
         format!("{:?}", Dot::new(&self.g))
     }
 
-    fn to_svg(&self, file: impl AsRef<Path>) -> Result<()> {
+    pub fn to_svg(&self, file: impl AsRef<Path>) -> Result<()> {
         let file = file.as_ref();
 
         let dot = self.to_dot();
@@ -161,7 +161,7 @@ mod tests {
 
     #[test]
     fn test_graph() -> anyhow::Result<()> {
-        let mut g = AgendGraph::<DemoEnv>::new(9);
+        let mut g = AgendGraph::<DemoEnv>::new();
 
         let origin = 0;
         let action = 1;

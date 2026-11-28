@@ -1,3 +1,5 @@
+#![allow(unused)]
+
 use super::matrix::Matrix;
 use macroquad::prelude::*;
 

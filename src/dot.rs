@@ -1,4 +1,5 @@
-use std::{collections::HashSet, fmt::Display};
+#![allow(unused)]
+use std::fmt::Display;
 
 use crate::{agent::QIterAgent, environment::Environment};
 use anyhow::{Context, Result};
@@ -25,9 +26,9 @@ impl DotRenderer {
         E::O: Into<minijinja::Value> + Display,
         E::R: Into<minijinja::Value> + Display,
     {
-        let tr = agent.rewards();
+        //let tr = agent.rewards();
 
-        let n: HashSet<_> = tr.keys().into_iter().map(|x| x.source).collect();
+        //let n: HashSet<_> = tr.keys().into_iter().map(|x| x.source).collect();
         /*
                 let mut state_nodes = HashSet::new();
                 let mut action_nodes = HashSet::new();
@@ -45,6 +46,7 @@ impl DotRenderer {
             .collect();
         */
 
+        /*
         let nodes: Vec<minijinja::Value> = n
             .into_iter()
             .map(|x| context! { id => x.into(), score => 53 })
@@ -53,5 +55,7 @@ impl DotRenderer {
         let template = self.env.get_template(TEMPLATE_NAME).unwrap();
 
         template.render(context! { nodes }).unwrap()
+        */
+        todo!()
     }
 }

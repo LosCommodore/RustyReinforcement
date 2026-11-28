@@ -1,4 +1,5 @@
 #![feature(gen_blocks)]
+#![allow(unused)]
 mod agengraph;
 mod agent;
 mod dot;
@@ -7,7 +8,7 @@ mod environment;
 mod lake;
 mod matrix;
 use crate::agent::QIterAgent;
-use crate::dot::DotRenderer;
+//use crate::dot::DotRenderer;
 use crate::draw::draw_figure;
 use crate::environment::StepResult;
 use crate::matrix::Matrix;
@@ -69,6 +70,9 @@ async fn main() -> Result<()> {
     let mut agent = QIterAgent::new(&lake);
     agent.play_random(100);
 
+    let dot = agent.graph().to_svg("random_play.dot");
+
+    /*
     let dr = DotRenderer::new()?;
     let render_txt = dr.render_agent(agent);
     std::fs::write("agent.dot", render_txt)?;
@@ -77,5 +81,6 @@ async fn main() -> Result<()> {
         .status()?;
 
     display_loop(&mut lake).await;
+     */
     Ok(())
 }
