@@ -71,10 +71,10 @@ async fn main() -> Result<()> {
     let mut agent = QIterAgent::new(&lake);
     agent.play_random(100);
 
-    let dot = save_svg(&agent.graph(), "random_play.dot");
+    let dot = save_svg(&agent.agend_graph(), "random_play.dot");
 
     let renderer = LakeGraphRenderer::new()?;
-    let lake_dot = renderer.render_dot(agent.graph());
+    let lake_dot = renderer.render_dot(agent.agend_graph());
     println!("{lake_dot}");
     render_svg(&lake_dot, "my_lake.dot");
 
