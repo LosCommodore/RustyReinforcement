@@ -23,8 +23,8 @@ pub enum EdgeType<E: Environment> {
 
 #[derive(Debug, Clone, PartialEq, Eq, Copy, Hash)]
 pub struct Edge<E: Environment> {
-    count: usize,
-    edge_type: EdgeType<E>,
+    pub count: usize,
+    pub edge_type: EdgeType<E>,
 }
 
 type EnvGraph<E> = DiGraphMap<Node<E>, Edge<E>>;

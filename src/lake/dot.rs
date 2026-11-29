@@ -20,10 +20,10 @@ pub struct LakeGraphRenderer {
 impl From<Direction> for minijinja::Value {
     fn from(value: Direction) -> Self {
         match value {
-            Direction::Down => "D".into(),
-            Direction::Up => "U".into(),
-            Direction::Left => "L".into(),
-            Direction::Right => "R".into(),
+            Direction::Down => "▼".into(),
+            Direction::Up => "▲".into(),
+            Direction::Left => "◀".into(),
+            Direction::Right => "▶".into(),
         }
     }
 }
@@ -51,7 +51,20 @@ impl LakeGraphRenderer {
             })
             .collect();
 
+        let edges: Vec<_> = g
+            .all_edges()
+            .map(|(from, to, e)| match ((from, to)) {
+                (Node::Action(a), Node::State(s)) => {
+                    context! {from => a, to => s, label=> e.count}
+                }
+                (Node::State(s), Node::Action(a)) => {
+                    context! {from => s, to => a,  label=> e.count, color => "red"}
+                }
+                _ => unreachable!("invalid graph"),
+            })
+            .collect();
+
         let template = self.env.get_template(TEMPLATE_NAME).unwrap();
-        template.render(context! { nodes }).unwrap()
+        template.render(context! { nodes, edges }).unwrap()
     }
 }

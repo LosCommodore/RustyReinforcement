@@ -39,11 +39,11 @@ impl<E: Environment> RandomActionExecutor<E> {
             truncated,
         } = self.env.step(action.clone());
 
-        graph.add_step(self.state, action, observation, reward);
-        self.state = observation;
-
         if terminated || truncated {
-            self.env.reset();
+            self.state = self.env.reset();
+        } else {
+            graph.add_step(self.state, action, observation, reward);
+            self.state = observation;
         }
     }
 }

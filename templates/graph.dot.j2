@@ -22,9 +22,14 @@ label="{{ title }}";
 labelloc=t;
 {%- endif %}
 edge [fontsize=8];
+node [fontsize=10];
 
-node [shape=circle, fontsize=10];
 {%- for n in nodes %}
-"{{ n.node_id }}" [label="{{ n.label }}"{% if n.pos %}, pos="{{ n.pos }}!"{% endif %}];
+"{{ n.node_id }}" [label="{{ n.label }}", shape="{{ n.shape }}"{% if n.pos %}, pos="{{ n.pos }}!"{% endif %}];
+{%- endfor %}
+
+{%- for e in edges %}
+"{{ e.from }}" -> "{{ e.to }}" [label="{{ e.label }}", color="{{ e.color }}"];
+
 {%- endfor %}
 }
