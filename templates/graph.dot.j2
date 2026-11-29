@@ -1,39 +1,30 @@
 {#-
-  Transition graph of the agent.
+Transition graph of the agent.
 
-  Expected context:
-    title         (optional) graph title
-    state_nodes   list of { node_id, label, pos }
-                    node_id  unique node id
-                    label    state (e.g. 0..15)
-                    pos      (optional) "x,y" position, use with `neato -n`
-    action_nodes  list of { node_id, action, score, count }
-                    node_id  unique node id
-                    action   action taken (e.g. "Left")
-                    score    value of the action (number)
-                    count    how often this action was taken
-    edges         list of { src, dst, label }
-                    src, dst  node ids
-                    label     (optional) edge label
+Expected context:
+title (optional) graph title
+state_nodes list of { node_id, label, pos }
+node_id unique node id
+label state (e.g. 0..15)
+pos (optional) "x,y" position, use with `neato -n`
+action_nodes list of { node_id, action, score, count }
+node_id unique node id
+action action taken (e.g. "Left")
+score value of the action (number)
+count how often this action was taken
+edges list of { src, dst, label }
+src, dst node ids
+label (optional) edge label
 -#}
 digraph agent {
-    {%- if title %}
-    label="{{ title }}";
-    labelloc=t;
-    {%- endif %}
-    edge [fontsize=8];
+{%- if title %}
+label="{{ title }}";
+labelloc=t;
+{%- endif %}
+edge [fontsize=8];
 
-    node [shape=circle, fontsize=10];
-    {%- for n in state_nodes %}
-    "{{ n.node_id }}" [label="{{ n.label }}"{% if n.pos %}, pos="{{ n.pos }}!"{% endif %}];
-    {%- endfor %}
-
-    node [shape=box, fontsize=8];
-    {%- for n in action_nodes %}
-    "{{ n.node_id }}" [label="{{ n.action }}\n{{ n.score|round(2) }}\nn={{ n.count }}"];
-    {%- endfor %}
-
-    {%- for e in edges %}
-    "{{ e.src }}" -> "{{ e.dst }}"{% if e.label %} [label="{{ e.label }}"]{% endif %};
-    {%- endfor %}
+node [shape=circle, fontsize=10];
+{%- for n in nodes %}
+"{{ n.node_id }}" [label="{{ n.label }}"{% if n.pos %}, pos="{{ n.pos }}!"{% endif %}];
+{%- endfor %}
 }

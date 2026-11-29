@@ -29,11 +29,11 @@ fn to_dot<E: Environment>(agend_graph: &AgendGraph<E>) -> String {
     format!("{:?}", Dot::new(agend_graph.graph()))
 }
 
-pub fn to_svg<E: Environment>(graph: &AgendGraph<E>, file: impl AsRef<Path>) -> Result<()> {
+/// Calls graphviz and thus creates the svg-file
+pub fn render_svg(dot: &String, file: impl AsRef<Path>) -> Result<()> {
     let file = file.as_ref();
 
-    let dot = to_dot(&graph);
-    std::fs::write(file, dot).map_err(|e| AgendGraphError::ReadError {
+    std::fs::write(file, dot.clone()).map_err(|e| AgendGraphError::ReadError {
         path: file.into(),
         source: e,
     });
@@ -53,5 +53,12 @@ pub fn to_svg<E: Environment>(graph: &AgendGraph<E>, file: impl AsRef<Path>) -> 
         ])
         .status()?;
 
+    Ok(())
+}
+
+pub fn save_svg<E: Environment>(graph: &AgendGraph<E>, file: impl AsRef<Path>) -> Result<()> {
+    let file = file.as_ref();
+    let dot = to_dot(&graph);
+    render_svg(&dot, file);
     Ok(())
 }

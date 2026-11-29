@@ -83,7 +83,7 @@ mod tests {
     use std::fs;
 
     use super::*;
-    use crate::{agendgraph::svg::to_svg, environment::StepResult};
+    use crate::{agendgraph::svg::save_svg, environment::StepResult};
 
     #[derive(Clone, Debug)]
     struct DemoEnv {
@@ -149,7 +149,7 @@ mod tests {
         g.add_step(origin, action, observation, reward);
 
         println!("{g:#?}");
-        let dot = to_svg(&g, "my_svg.dot");
+        let dot = save_svg(&g, "my_svg.dot");
         Ok(())
     }
 }

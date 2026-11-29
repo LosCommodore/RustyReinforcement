@@ -2,12 +2,11 @@
 #![allow(unused)]
 mod agendgraph;
 mod agent;
-mod dot;
 mod draw;
 mod environment;
 mod lake;
 mod matrix;
-use crate::agendgraph::svg::to_svg;
+use crate::agendgraph::svg::{render_svg, save_svg};
 use crate::agent::QIterAgent;
 //use crate::dot::DotRenderer;
 use crate::draw::draw_figure;
@@ -19,6 +18,7 @@ use macroquad::prelude::*;
 use anyhow::Result;
 use draw::draw_grid;
 use lake::Lake;
+use lake::dot::LakeGraphRenderer;
 
 const X: bool = true;
 const O: bool = false;
@@ -71,17 +71,13 @@ async fn main() -> Result<()> {
     let mut agent = QIterAgent::new(&lake);
     agent.play_random(100);
 
-    let dot = to_svg(&agent.graph(), "random_play.dot");
+    let dot = save_svg(&agent.graph(), "random_play.dot");
 
-    /*
-    let dr = DotRenderer::new()?;
-    let render_txt = dr.render_agent(agent);
-    std::fs::write("agent.dot", render_txt)?;
-    std::process::Command::new("dot")
-        .args(["-Tpng", "agent.dot", "-o", "agent.png"])
-        .status()?;
+    let renderer = LakeGraphRenderer::new()?;
+    let lake_dot = renderer.render_dot(agent.graph());
+    println!("{lake_dot}");
+    render_svg(&lake_dot, "my_lake.dot");
 
-    display_loop(&mut lake).await;
-     */
+    //display_loop(&mut lake).await;
     Ok(())
 }

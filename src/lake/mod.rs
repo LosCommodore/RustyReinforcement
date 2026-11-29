@@ -1,4 +1,6 @@
 #![allow(unused)]
+pub mod dot;
+
 use crate::environment::{Environment, StepResult};
 
 use super::matrix::Matrix;
