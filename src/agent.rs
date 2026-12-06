@@ -13,6 +13,7 @@ use std::num::NonZero;
 
 #[allow(unused)]
 pub struct QIterAgent<E: Environment> {
+    env_factory: Box<dyn Fn() -> E>,
     random_executor: RandomActionExecutor<E>,
     agent_graph: AgentGraph<E>,
     action_value: HashMap<(E::O, E::A), NotNan<f64>>,
@@ -58,9 +59,14 @@ impl<E> QIterAgent<E>
 where
     E: Environment<R = NotNan<f64>>,
 {
-    pub fn new(env: &E, epsilon: NotNan<f64>) -> Self {
+    pub fn new<F>(env: F, epsilon: NotNan<f64>) -> Self
+    where
+        F: Fn() -> E + 'static,
+    {
+        let e = env();
         Self {
-            random_executor: RandomActionExecutor::new(env.clone()),
+            env_factory: Box::new(env),
+            random_executor: RandomActionExecutor::new(e),
             agent_graph: AgentGraph::new(),
             action_value: HashMap::new(),
             epsilon,
@@ -125,5 +131,15 @@ where
             };
             self.action_value.insert(action, value);
         }
+    }
+
+    pub fn play_episode(&self) -> E::R {
+        let mut env = (self.env_factory)();
+        let obs = env.reset();
+
+        let action = self.get_best_action(obs);
+        //let step_result = env.step(action);
+
+        todo!()
     }
 }

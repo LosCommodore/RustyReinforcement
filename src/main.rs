@@ -68,9 +68,12 @@ async fn main() -> Result<()> {
 
     let map: Matrix<bool> = Matrix::from_vec(map, 4, 4)?;
 
-    let mut lake: Lake = Lake::new(map, 200)?;
-    let mut agent = QIterAgent::new(&lake, NotNan::new(0.9).unwrap());
+    let lake_factory = move || Lake::new(map.clone(), 200).expect("invalid lake ??");
+
+    let mut agent = QIterAgent::new(lake_factory, NotNan::new(0.9).unwrap());
     agent.play_random(100);
+
+    agent.value_iteration();
 
     let dot = save_svg(&agent.agent_graph(), "random_play.dot");
 
