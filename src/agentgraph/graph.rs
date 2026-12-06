@@ -23,7 +23,7 @@ pub enum EdgeType<E: Environment> {
 
 #[derive(Debug, Clone, PartialEq, Eq, Copy, Hash)]
 pub struct Edge<E: Environment> {
-    pub count: usize,
+    pub count: u64,
     pub edge_type: EdgeType<E>,
 }
 

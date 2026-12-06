@@ -113,8 +113,10 @@ where
             }
             let value = value_paths
                 .iter()
-                .fold(NotNan::new(0f64).unwrap(), |acc, x| acc + x.0);
-            let sum: usize = value_paths.iter().map(|x| x.1).sum();
+                .fold(NotNan::new(0f64).unwrap(), |acc, x| {
+                    acc + x.0 * NotNan::new(x.1 as f64).unwrap()
+                });
+            let sum: u64 = value_paths.iter().map(|x| x.1).sum();
 
             let value = if sum != 0 {
                 NotNan::new(value / sum as f64).unwrap()
