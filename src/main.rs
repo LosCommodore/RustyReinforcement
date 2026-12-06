@@ -1,13 +1,13 @@
 #![feature(gen_blocks)]
 #![allow(unused)]
-mod agendgraph;
 mod agent;
+mod agentgraph;
 mod draw;
 mod environment;
 mod lake;
 mod matrix;
-use crate::agendgraph::svg::{render_svg, save_svg};
 use crate::agent::QIterAgent;
+use crate::agentgraph::svg::{render_svg, save_svg};
 //use crate::dot::DotRenderer;
 use crate::draw::draw_figure;
 use crate::environment::StepResult;
@@ -72,10 +72,10 @@ async fn main() -> Result<()> {
     let mut agent = QIterAgent::new(&lake, NotNan::new(0.9).unwrap());
     agent.play_random(100);
 
-    let dot = save_svg(&agent.agend_graph(), "random_play.dot");
+    let dot = save_svg(&agent.agent_graph(), "random_play.dot");
 
     let renderer = LakeGraphRenderer::new()?;
-    let lake_dot = renderer.render_dot(agent.agend_graph());
+    let lake_dot = renderer.render_dot(agent.agent_graph());
     println!("{lake_dot}");
     render_svg(&lake_dot, "my_lake.dot");
 

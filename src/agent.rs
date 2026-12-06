@@ -1,5 +1,5 @@
 #![allow(unused)]
-use crate::agendgraph::{AgendGraph, EdgeType, Node};
+use crate::agentgraph::{AgentGraph, EdgeType, Node};
 use crate::environment::{EnvNum, Environment, StepResult};
 use minijinja::Value;
 use num_traits::ToPrimitive;
@@ -14,7 +14,7 @@ use std::num::NonZero;
 #[allow(unused)]
 pub struct QIterAgent<E: Environment> {
     random_executor: RandomActionExecutor<E>,
-    agent_graph: AgendGraph<E>,
+    agent_graph: AgentGraph<E>,
     action_value: HashMap<(E::O, E::A), NotNan<f64>>,
     epsilon: NotNan<f64>,
 }
@@ -35,7 +35,7 @@ impl<E: Environment> RandomActionExecutor<E> {
         }
     }
 
-    pub fn random_step(&mut self, graph: &mut AgendGraph<E>) {
+    pub fn random_step(&mut self, graph: &mut AgentGraph<E>) {
         let action = self.env.sample();
 
         let StepResult {
@@ -61,7 +61,7 @@ where
     pub fn new(env: &E, epsilon: NotNan<f64>) -> Self {
         Self {
             random_executor: RandomActionExecutor::new(env.clone()),
-            agent_graph: AgendGraph::new(),
+            agent_graph: AgentGraph::new(),
             action_value: HashMap::new(),
             epsilon,
         }
@@ -73,7 +73,7 @@ where
         }
     }
 
-    pub fn agend_graph(&self) -> &AgendGraph<E> {
+    pub fn agent_graph(&self) -> &AgentGraph<E> {
         &self.agent_graph
     }
 
@@ -95,10 +95,9 @@ where
     /// weighted_average([reward + epsilon * best_value(destination_state)
     ///                   for each path])
     pub fn value_iteration(&mut self) {
-        let g = self.agend_graph().graph();
+        let g = &self.agent_graph.graph();
 
-        let mut updates = Vec::new();
-        for action in self.agend_graph().iter_actions() {
+        for action in self.agent_graph.iter_actions() {
             let mut value_paths = Vec::new();
             for (s, d, e) in g.edges(Node::Action(action)) {
                 let (EdgeType::ToState { reward }, Node::State(state)) = (&e.edge_type, d) else {
@@ -122,9 +121,7 @@ where
             } else {
                 0.into()
             };
-            updates.push((action, value));
+            self.action_value.insert(action, value);
         }
-
-        self.action_value.extend(updates);
     }
 }

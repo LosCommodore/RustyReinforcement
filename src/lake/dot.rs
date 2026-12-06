@@ -3,8 +3,8 @@
 use std::fmt::Display;
 
 use crate::{
-    agendgraph::{AgendGraph, Node},
     agent::QIterAgent,
+    agentgraph::{AgentGraph, Node},
     environment::Environment,
     lake::{Direction, Lake},
 };
@@ -38,7 +38,7 @@ impl LakeGraphRenderer {
         Ok(Self { env })
     }
 
-    pub fn render_dot(&self, agent_graph: &AgendGraph<Lake>) -> String {
+    pub fn render_dot(&self, agent_graph: &AgentGraph<Lake>) -> String {
         let g = agent_graph.graph();
 
         let nodes: Vec<_> = g

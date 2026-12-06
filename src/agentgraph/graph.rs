@@ -30,11 +30,11 @@ pub struct Edge<E: Environment> {
 type EnvGraph<E> = DiGraphMap<Node<E>, Edge<E>>;
 
 #[derive(Debug)]
-pub struct AgendGraph<E: Environment> {
+pub struct AgentGraph<E: Environment> {
     g: EnvGraph<E>,
 }
 
-impl<E: Environment> AgendGraph<E> {
+impl<E: Environment> AgentGraph<E> {
     pub fn new() -> Self {
         let mut g = EnvGraph::<E>::new();
         Self { g }
@@ -90,7 +90,7 @@ mod tests {
     use std::fs;
 
     use super::*;
-    use crate::{agendgraph::svg::save_svg, environment::StepResult};
+    use crate::{agentgraph::svg::save_svg, environment::StepResult};
 
     #[derive(Clone, Debug)]
     struct DemoEnv {
@@ -117,7 +117,7 @@ mod tests {
 
     #[test]
     fn test_graph() -> anyhow::Result<()> {
-        let mut g = AgendGraph::<DemoEnv>::new();
+        let mut g = AgentGraph::<DemoEnv>::new();
 
         let origin = 0;
         let action = 1;

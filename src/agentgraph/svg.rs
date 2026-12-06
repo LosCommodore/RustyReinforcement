@@ -1,4 +1,4 @@
-use crate::{agendgraph::graph::AgendGraph, environment::Environment};
+use crate::{agentgraph::graph::AgentGraph, environment::Environment};
 use petgraph::dot::Dot;
 use std::io;
 use std::path::Path;
@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use thiserror::Error;
 
 #[derive(Error, Debug)]
-pub enum AgendGraphError {
+pub enum AgentGraphError {
     #[error("I/O error on `{path}`: {source}")]
     ReadError {
         path: PathBuf,
@@ -23,17 +23,17 @@ pub enum AgendGraphError {
     #[error(transparent)]
     Io(#[from] io::Error),
 }
-type Result<T> = std::result::Result<T, AgendGraphError>;
+type Result<T> = std::result::Result<T, AgentGraphError>;
 
-fn to_dot<E: Environment>(agend_graph: &AgendGraph<E>) -> String {
-    format!("{:?}", Dot::new(agend_graph.graph()))
+fn to_dot<E: Environment>(agent_graph: &AgentGraph<E>) -> String {
+    format!("{:?}", Dot::new(agent_graph.graph()))
 }
 
 /// Calls graphviz and thus creates the svg-file
 pub fn render_svg(dot: &String, file: impl AsRef<Path>) -> Result<()> {
     let file = file.as_ref();
 
-    std::fs::write(file, dot.clone()).map_err(|e| AgendGraphError::ReadError {
+    std::fs::write(file, dot.clone()).map_err(|e| AgentGraphError::ReadError {
         path: file.into(),
         source: e,
     });
@@ -56,7 +56,7 @@ pub fn render_svg(dot: &String, file: impl AsRef<Path>) -> Result<()> {
     Ok(())
 }
 
-pub fn save_svg<E: Environment>(graph: &AgendGraph<E>, file: impl AsRef<Path>) -> Result<()> {
+pub fn save_svg<E: Environment>(graph: &AgentGraph<E>, file: impl AsRef<Path>) -> Result<()> {
     let file = file.as_ref();
     let dot = to_dot(&graph);
     render_svg(&dot, file);
