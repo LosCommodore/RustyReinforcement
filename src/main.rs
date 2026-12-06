@@ -19,6 +19,7 @@ use anyhow::Result;
 use draw::draw_grid;
 use lake::Lake;
 use lake::dot::LakeGraphRenderer;
+use ordered_float::NotNan;
 
 const X: bool = true;
 const O: bool = false;
@@ -45,7 +46,7 @@ async fn display_loop(lake: &mut Lake) -> bool {
             lake.reset();
         }
 
-        if reward == 1 {
+        if reward == 1.0 {
             return true;
         }
 
@@ -68,7 +69,7 @@ async fn main() -> Result<()> {
     let map: Matrix<bool> = Matrix::from_vec(map, 4, 4)?;
 
     let mut lake: Lake = Lake::new(map, 200)?;
-    let mut agent = QIterAgent::new(&lake);
+    let mut agent = QIterAgent::new(&lake, NotNan::new(0.9).unwrap());
     agent.play_random(100);
 
     let dot = save_svg(&agent.agend_graph(), "random_play.dot");

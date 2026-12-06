@@ -1,9 +1,9 @@
 #![allow(unused)]
-use num_traits::Num;
+use num_traits::{Num, ToPrimitive};
 use std::{fmt::Debug, fmt::Display, hash::Hash};
 
-pub trait EnvNum: Num + Copy + Hash + Eq + Display + Debug + Ord {}
-impl<T: Num + Copy + Hash + Eq + Display + Debug + Ord> EnvNum for T {}
+pub trait EnvNum: Num + Copy + Hash + Eq + Display + Debug + Ord + ToPrimitive {}
+impl<T: Num + Copy + Hash + Eq + Display + Debug + Ord + ToPrimitive> EnvNum for T {}
 
 pub struct StepResult<E: Environment + ?Sized> {
     pub observation: E::O,

@@ -17,7 +17,7 @@ pub enum Node<E: Environment> {
 
 #[derive(Debug, Clone, PartialEq, Eq, Copy, Hash)]
 pub enum EdgeType<E: Environment> {
-    ToAction { value: E::R },
+    ToAction,
     ToState { reward: E::R },
 }
 
@@ -44,6 +44,13 @@ impl<E: Environment> AgendGraph<E> {
         &self.g
     }
 
+    pub fn iter_actions(&self) -> impl Iterator<Item = (E::O, E::A)> {
+        self.graph().nodes().filter_map(|x| match x {
+            Node::Action(a) => Some(a),
+            Node::State(_) => None,
+        })
+    }
+
     pub fn add_step(&mut self, origin: E::O, action: E::A, observation: E::O, reward: E::R) {
         let action_node_idx = self.action_edge_and_node(origin, action, observation);
         self.state_edge_and_node((origin, action), observation, reward);
@@ -57,7 +64,7 @@ impl<E: Environment> AgendGraph<E> {
         } else {
             let w = Edge {
                 count: 1,
-                edge_type: EdgeType::ToAction { value: zero() },
+                edge_type: EdgeType::ToAction,
             };
             self.g.add_edge(edge.0, edge.1, w);
         }

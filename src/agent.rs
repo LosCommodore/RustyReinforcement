@@ -1,18 +1,22 @@
 #![allow(unused)]
-use crate::agendgraph::{AgendGraph, Node};
+use crate::agendgraph::{AgendGraph, EdgeType, Node};
 use crate::environment::{EnvNum, Environment, StepResult};
 use minijinja::Value;
+use num_traits::ToPrimitive;
 use num_traits::{Zero, one, zero};
+use ordered_float::{FloatCore, NotNan, OrderedFloat};
 use petgraph::graph::{DiGraph, NodeIndex};
 use std::collections::HashMap;
 use std::fmt::{Debug, Display};
 use std::hash::Hash;
+use std::num::NonZero;
 
 #[allow(unused)]
 pub struct QIterAgent<E: Environment> {
     random_executor: RandomActionExecutor<E>,
     agent_graph: AgendGraph<E>,
-    action_value: HashMap<(E::O, E::A), E::R>,
+    action_value: HashMap<(E::O, E::A), NotNan<f64>>,
+    epsilon: NotNan<f64>,
 }
 
 struct RandomActionExecutor<E: Environment> {
@@ -50,12 +54,16 @@ impl<E: Environment> RandomActionExecutor<E> {
     }
 }
 
-impl<E: Environment> QIterAgent<E> {
-    pub fn new(env: &E) -> Self {
+impl<E> QIterAgent<E>
+where
+    E: Environment<R = NotNan<f64>>,
+{
+    pub fn new(env: &E, epsilon: NotNan<f64>) -> Self {
         Self {
             random_executor: RandomActionExecutor::new(env.clone()),
             agent_graph: AgendGraph::new(),
             action_value: HashMap::new(),
+            epsilon,
         }
     }
 
@@ -69,26 +77,54 @@ impl<E: Environment> QIterAgent<E> {
         &self.agent_graph
     }
 
-    pub fn get_best_action(&self, node: E::O) -> Option<E::A> {
+    pub fn get_best_action(&self, node: E::O) -> Option<((E::O, E::A), NotNan<f64>)> {
         let zero = E::R::zero();
 
         self.agent_graph
             .graph()
             .edges(Node::State(node))
             .map(|(_, d, _)| match d {
-                Node::Action(a) => a,
+                Node::Action(a) => (a, self.action_value.get(&a).copied().unwrap_or_default()),
                 Node::State(..) => unreachable!("invalid graph"),
             })
-            .max_by_key(|a| self.action_value.get(a).unwrap_or(&zero))
-            .map(|a| a.1)
+            .max_by_key(|(action, value)| *value)
     }
 
-    pub fn value_iteration(&self) {
+    /// Iterate over all action nodes and calculte the value of each action
+    /// value of an action:
+    /// weighted_average([reward + epsilon * best_value(destination_state)
+    ///                   for each path])
+    pub fn value_iteration(&mut self) {
         let g = self.agend_graph().graph();
 
-        let states = g.nodes().filter(|n| matches!(n, Node::State(..)));
+        let mut updates = Vec::new();
+        for action in self.agend_graph().iter_actions() {
+            let mut value_paths = Vec::new();
+            for (s, d, e) in g.edges(Node::Action(action)) {
+                let (EdgeType::ToState { reward }, Node::State(state)) = (&e.edge_type, d) else {
+                    unreachable!("invalid graph")
+                };
 
-        //states.into_iter().map(|s| g.edges(s)).map(|(s,d,e)| ));
-        todo!()
+                let best_action = self.get_best_action(state);
+
+                if let Some((action, value)) = best_action {
+                    let value = (*reward + self.epsilon * value);
+                    value_paths.push((value, e.count));
+                }
+            }
+            let value = value_paths
+                .iter()
+                .fold(NotNan::new(0f64).unwrap(), |acc, x| acc + x.0);
+            let sum: usize = value_paths.iter().map(|x| x.1).sum();
+
+            let value = if sum != 0 {
+                NotNan::new(value / sum as f64).unwrap()
+            } else {
+                0.into()
+            };
+            updates.push((action, value));
+        }
+
+        self.action_value.extend(updates);
     }
 }

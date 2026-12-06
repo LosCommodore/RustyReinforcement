@@ -6,6 +6,7 @@ use crate::environment::{Environment, StepResult};
 use super::matrix::Matrix;
 use anyhow::{Result, bail};
 use core::num;
+use ordered_float::NotNan;
 use rand::seq::IndexedRandom;
 
 #[derive(Clone, Copy, Ord, PartialOrd, Debug, PartialEq, Eq, Hash)]
@@ -105,7 +106,7 @@ impl Lake {
 impl Environment for Lake {
     type A = Action;
     type O = Observation;
-    type R = usize;
+    type R = NotNan<f64>;
 
     fn reset(&mut self) -> Observation {
         self.player_pos = (0, 0);
@@ -121,7 +122,7 @@ impl Environment for Lake {
 
         StepResult {
             observation,
-            reward: (observation == num_fields - 1) as usize,
+            reward: ((observation == num_fields - 1) as u8).into(),
             terminated: self.map()[self.player_pos],
             truncated: self.step_counter >= self.max_steps,
         }
